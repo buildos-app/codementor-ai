@@ -1,0 +1,13 @@
+'use client';
+import Link from 'next/link';
+import {usePathname} from 'next/navigation';
+import {useState} from 'react';
+import {Activity, Bell, BookOpen, BrainCircuit, CalendarDays, ClipboardList, FileStack, LayoutDashboard, Menu, Search, Settings, SquareTerminal} from 'lucide-react';
+import {Brand} from './ui';
+const groups=[{label:'LEARN',pages:[['/','Dashboard',LayoutDashboard],['/courses','My Courses',BookOpen],['/lectures','My Lectures',FileStack]]},{label:'PRACTICE',pages:[['/tutor','AI Tutor',BrainCircuit],['/playground','Coding Playground',SquareTerminal],['/quizzes','Quizzes & Exams',ClipboardList]]},{label:'WORKSPACE',pages:[['/planner','Study Planner',CalendarDays],['/progress','Progress & Analytics',Activity],['/settings','Settings',Settings]]}] as const;
+export function Navigation({name}:{name:string}){
+ const path=usePathname();
+ const [open,setOpen]=useState(false);
+ const current=groups.flatMap(g=>[...g.pages]).find(([url])=>url==='/'?path==='/':path===url||path.startsWith(url+'/'))?.[1]??'Academy';
+ return <><aside className="sidebar"><Link className="brand-link" href="/" aria-label="CodeMentor AI Dashboard"><Brand/></Link><button className="mobile-menu" type="button" aria-expanded={open} aria-controls="academy-nav" onClick={()=>setOpen(v=>!v)}><Menu size={17} aria-hidden/> Menu <span>{current}</span></button><nav id="academy-nav" className={open?'mobile-open':undefined} aria-label="Academy sections">{groups.map(group=><div className="nav-group" key={group.label}><p>{group.label}</p><ul>{group.pages.map(([url,title,Icon])=>{const on=url==='/'?path==='/':path===url||path.startsWith(url+'/');return <li key={url}><Link href={url} onClick={()=>setOpen(false)} aria-current={on?'page':undefined}><Icon size={17} aria-hidden/><span>{title}</span></Link></li>})}</ul></div>)}</nav><div className="sidebar-foot"><span className="work-icon">CM</span><div>Personal workspace<small>CodeMentor Academy</small></div></div></aside><header className="topbar"><form action="/search" className="top-search"><Search size={17} aria-hidden/><input type="search" name="q" aria-label="Search your academy" placeholder="Search lectures, notes, or code…" maxLength={120}/><button type="submit" title="Search">Search</button></form><div className="top-actions"><Link className="icon-button" href="/notifications" aria-label="Notifications"><Bell size={18}/></Link><Link className="profile" href="/settings" aria-label="Profile settings"><span className="avatar">{name.trim().slice(0,2).toUpperCase()||'CM'}</span><span className="profile-name">{name}</span></Link></div></header></>;
+}

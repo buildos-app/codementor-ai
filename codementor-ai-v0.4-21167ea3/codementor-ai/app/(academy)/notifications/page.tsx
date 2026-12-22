@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import {Empty,Heading,Panel} from '@/components/ui';
+import {library} from '@/lib/queries';
+import {displayDate} from '@/lib/models';
+export default async function Notifications(){const {lectures}=await library();const events=lectures.flatMap(l=>[...(l.completed_at?[{id:l.id,date:l.completed_at,description:'Lecture completed',title:l.title}]:[]),{id:l.id,date:l.created_at,description:'Lecture uploaded',title:l.title}]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);return <><Heading eyebrow="WORKSPACE" title="Notifications" description="Recent uploads and lecture completions in your own academy."/><Panel title="Recent activity">{events.length?<div className="rows">{events.map((e,i)=><Link className="item-row" key={i} href={`/lectures/${e.id}`}><div><h3>{e.description}</h3><p>{e.title}</p></div><time dateTime={e.date}>{displayDate(e.date)}</time></Link>)}</div>:<Empty title="You’re all caught up" description="Uploads and completions will appear here as you study."/>}</Panel></>}

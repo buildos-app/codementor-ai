@@ -1,0 +1,1 @@
+export default function Loading(){return <section className="panel" role="status" aria-live="polite"><div className="eyebrow">YOUR ACADEMY</div><h1>Loading your workspace…</h1><div className="skeleton"/><div className="skeleton short"/></section>}

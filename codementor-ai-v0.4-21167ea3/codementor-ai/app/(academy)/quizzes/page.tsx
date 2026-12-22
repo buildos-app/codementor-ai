@@ -1,0 +1,11 @@
+import Link from 'next/link';
+import {QuizBuilder} from '@/components/quiz';
+import {Badge,Empty,Go,Heading,Panel} from '@/components/ui';
+import {geminiAvailable} from '@/lib/gemini';
+import {displayDate} from '@/lib/models';
+import {library} from '@/lib/queries';
+import {requireUser} from '@/lib/supabase';
+import type {QuizSummary} from '@/lib/quiz-core';
+export default async function Quizzes(){const {client}=await requireUser();const [{courses,lectures},result]=await Promise.all([library(),client.from('quizzes').select('id,course_id,title,difficulty,language,question_count,duration_minutes,created_at,started_at,deadline_at,submitted_at,score').order('created_at',{ascending:false}).limit(50)]);const quizzes=(result.data??[]) as QuizSummary[];
+ return <><Heading eyebrow="PRACTICE" title="Quizzes & Exams" description="Generate timed practice from your uploaded lecture text and review the evidence behind each answer."/>{result.error?<Panel title="Quiz storage not ready"><Empty title="Apply migration 003" description="Run the quiz database migration before generating or opening quizzes."/></Panel>:<div className="two-zone"><Panel title="New practice quiz" description="Choose material and format. The timer starts after the quiz is saved.">{!lectures.length?<Empty title="Upload a lecture first" description="Only your uploaded and indexed lecture text can be used." action={<Go to="/lectures#upload">Upload lecture</Go>}/>:geminiAvailable()?<QuizBuilder courses={courses} lectures={lectures}/>:<Empty title="Gemini is not connected" description="Existing quizzes can be opened, but generating new ones needs server-side Gemini setup." action={<Go to="/settings">Open Settings</Go>}/>}</Panel><Panel title="Your quizzes" description="Latest practice quizzes and results.">{quizzes.length?<div className="rows">{quizzes.map(q=><Link className="item-row" href={`/quizzes/${q.id}`} key={q.id}><div><h3>{q.title}</h3><p>{q.difficulty} · {q.duration_minutes} min · {displayDate(q.created_at)}</p></div><Badge ok={q.submitted_at!==null}>{q.submitted_at?`${Math.round(100*(q.score??0)/q.question_count)}%`:q.started_at?(q.deadline_at&&Date.parse(q.deadline_at)<=Date.now()?'View results':'In progress'):'Ready'}</Badge></Link>)}</div>:<Empty title="No quizzes yet" description="Generate a quiz to start practicing."/>}</Panel></div>}</>;
+}
